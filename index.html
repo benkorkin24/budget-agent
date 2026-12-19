@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2620">
+<meta name="description" content="מאני, סוכן התקציב האישי שלך: משכורת, תכנון, תקציב ושיחה פיננסית.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="מאני">
+<title>מאני · סוכן התקציב האישי</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="ticker" id="ticker" aria-label="מצב השוק"><div class="ticker-track" id="tickerTrack"><span class="tk muted">טוען נתוני שוק…</span></div></div>
+</header>
+
+<main id="app">
+  <!-- בית -->
+  <section class="screen active" id="s-home" data-title="בית">
+    <div class="hero">
+      <div class="avatar-stage" id="homeStage"></div>
+      <h1 class="greet" id="greet">שלום</h1>
+      <p class="greet-sub" id="greetSub">אני מאני, הסוכן הפיננסי שלך.</p>
+    </div>
+
+    <div class="today panel" id="todayCard">
+      <div class="today-ring" id="todayRing"></div>
+      <div class="today-text">
+        <div class="lbl">אפשר להוציא היום</div>
+        <div class="big num" id="dailyAllow">—</div>
+        <div class="small" id="dailyNote">בנה תכנון חודשי כדי שאחשב לך תקציב יומי.</div>
+      </div>
+    </div>
+
+    <nav class="doors" aria-label="ממשקים">
+      <button class="door" data-go="salary"><span class="door-ic">₪</span><b>המשכורת שלי</b><small>תקציר מהתלוש האחרון</small></button>
+      <button class="door" data-go="plan"><span class="door-ic">◎</span><b>תכנון קדימה</b><small>יעדים לחודש או לחצי שנה</small></button>
+      <button class="door" data-go="budget"><span class="door-ic">◔</span><b>התקציב שלי</b><small>הוצאות לפי נושא</small></button>
+      <button class="door" data-go="chat"><span class="door-ic">“</span><b>להתייעץ עם מאני</b><small>שאלות כסף, מס ושוק ההון</small></button>
+    </nav>
+
+    <article class="quote panel" id="quoteCard"></article>
+
+    <div class="market panel" id="marketPanel">
+      <h2>השוק עכשיו</h2>
+      <div class="mk-grid" id="mkGrid"></div>
+      <p class="tiny muted" id="mkAsOf"></p>
+    </div>
+
+    <button class="link-btn" id="openSettings">הגדרות, גיבוי והתקנה</button>
+  </section>
+
+  <!-- משכורת -->
+  <section class="screen" id="s-salary" data-title="המשכורת שלי">
+    <h1 class="scr-title">המשכורת שלי</h1>
+    <p class="scr-sub">צלם או העלה את התלוש האחרון. הקריאה מתבצעת במכשיר שלך, והתלוש לא נשלח לשום מקום.</p>
+    <label class="drop" id="slipDrop">
+      <input type="file" id="slipFile" accept="image/*,application/pdf" hidden>
+      <span class="drop-ic">⇪</span>
+      <b>העלאת תלוש משכורת</b>
+      <small>תמונה או PDF</small>
+    </label>
+    <div class="progress hidden" id="slipProg"><div class="bar"><i id="slipBar"></i></div><span id="slipProgTxt">קורא את התלוש…</span></div>
+    <button class="ghost-btn" id="slipManual">אמלא את הנתונים בעצמי</button>
+
+    <form class="panel slip-form hidden" id="slipForm">
+      <h2>בדוק את הנתונים שקראתי</h2>
+      <p class="small muted">שדות שלא זוהו נשארים ריקים. תקן לפי התלוש ולחץ "שמור וסכם".</p>
+      <div class="fgrid" id="slipFields"></div>
+      <div class="row">
+        <button type="submit" class="btn">שמור וסכם</button>
+        <button type="button" class="ghost-btn" id="slipCancel">ביטול</button>
+      </div>
+    </form>
+
+    <div id="slipSummary"></div>
+    <div id="slipHistory"></div>
+  </section>
+
+  <!-- תכנון -->
+  <section class="screen" id="s-plan" data-title="תכנון קדימה">
+    <h1 class="scr-title">תכנון קדימה</h1>
+    <p class="scr-sub">קובעים יחד יעדים, ואני עוקב אחריהם ומראה לך איפה אתה עומד.</p>
+
+    <div class="panel">
+      <h2>טווח התכנון</h2>
+      <div class="seg" id="horizonSeg">
+        <button data-h="1">חודש קדימה</button>
+        <button data-h="6">חצי שנה</button>
+      </div>
+      <label class="field"><span>הכנסה נטו חודשית צפויה</span><input type="number" inputmode="decimal" id="planIncome" placeholder="למשל 12000"></label>
+      <p class="tiny muted" id="incomeHint"></p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>תקרה חודשית לכל נושא</h2><button class="chip-btn" id="suggestSplit">הצע חלוקה</button></div>
+      <div id="limitRows"></div>
+      <div class="alloc" id="allocBar"></div>
+      <p class="small" id="allocNote"></p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>יעדי חיסכון</h2><button class="chip-btn" id="addGoal">יעד חדש</button></div>
+      <div id="goalList"></div>
+    </div>
+
+    <div class="panel" id="planReport"></div>
+  </section>
+
+  <!-- תקציב -->
+  <section class="screen" id="s-budget" data-title="התקציב שלי">
+    <div class="month-nav">
+      <button class="icon-btn" id="mPrev" aria-label="חודש קודם">›</button>
+      <h1 class="scr-title" id="mTitle">החודש</h1>
+      <button class="icon-btn" id="mNext" aria-label="חודש הבא">‹</button>
+    </div>
+
+    <form class="panel add" id="addForm">
+      <div class="amount-wrap"><span>₪</span><input id="addAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" aria-label="סכום הקנייה" required></div>
+      <div class="cat-chips" id="catChips"></div>
+      <div class="row">
+        <input id="addNote" type="text" placeholder="על מה? (לא חובה)" maxlength="60">
+        <input id="addDate" type="date" aria-label="תאריך">
+      </div>
+      <button class="btn wide" type="submit">הוסף הוצאה</button>
+    </form>
+
+    <div class="panel pie-panel">
+      <div class="pie-wrap"><svg id="pie" viewBox="0 0 220 220" role="img" aria-label="התפלגות ההוצאות"></svg>
+        <div class="pie-center"><span class="num" id="pieTotal">₪0</span><small id="pieOf">הוצאות החודש</small></div></div>
+      <div id="catTable"></div>
+    </div>
+
+    <div class="panel">
+      <h2>ההוצאות החודש</h2>
+      <ul class="tx-list" id="txList"></ul>
+    </div>
+  </section>
+
+  <!-- צ'אט -->
+  <section class="screen" id="s-chat" data-title="שיחה">
+    <div class="chat-head">
+      <div class="chat-stage" id="chatStage"></div>
+      <div><h1 class="scr-title">מאני</h1><p class="small muted" id="chatMode">ידע פיננסי מובנה · עובד גם בלי אינטרנט</p></div>
+    </div>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <div class="suggest" id="suggest"></div>
+    <form class="chat-input" id="chatForm">
+      <button type="button" class="icon-btn mic" id="micBtn" aria-label="דבר עם מאני" hidden>🎙</button>
+      <input id="chatText" type="text" placeholder="שאל אותי כל דבר על כסף…" autocomplete="off">
+      <button class="icon-btn send" type="submit" aria-label="שלח">↑</button>
+    </form>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="ניווט">
+  <button data-go="home" class="on"><i>⌂</i><span>בית</span></button>
+  <button data-go="salary"><i>₪</i><span>משכורת</span></button>
+  <button data-go="plan"><i>◎</i><span>תכנון</span></button>
+  <button data-go="budget"><i>◔</i><span>תקציב</span></button>
+  <button data-go="chat"><i>“</i><span>מאני</span></button>
+</nav>
+
+<!-- האווטאר החי -->
+<div class="mani" id="mani" role="button" tabindex="0" aria-label="מאני, הסוכן. הקש כדי לדבר">
+  <div class="mani-bubble" id="maniBubble"></div>
+  <div class="mani-body" id="maniBody"></div>
+  <div class="mani-shadow"></div>
+</div>
+
+<dialog id="settingsDlg">
+  <form method="dialog" class="dlg">
+    <h2>הגדרות</h2>
+    <label class="field"><span>איך לקרוא לך?</span><input id="setName" type="text" maxlength="20"></label>
+    <label class="check"><input type="checkbox" id="setVoice"> מאני מקריא את התשובות בקול</label>
+    <details>
+      <summary>חיבור ל-Claude לתשובות חכמות יותר (אופציונלי)</summary>
+      <p class="small muted">בלי מפתח מאני עונה מתוך ידע מובנה, בחינם. עם מפתח API משלך (console.anthropic.com) התשובות נכתבות על ידי Claude והחיוב לפי שימוש בחשבון שלך. נשלח רק סיכום של הנתונים, בלי תלושים.</p>
+      <label class="field"><span>מפתח API</span><input id="setKey" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+    </details>
+    <h3>התקנה בטלפון</h3>
+    <p class="small" id="installHelp"></p>
+    <div class="qr" id="qrBox"></div>
+    <button type="button" class="ghost-btn" id="shareLink">שתף קישור להתקנה</button>
+    <h3>גיבוי</h3>
+    <div class="row">
+      <button type="button" class="ghost-btn" id="exportData">ייצוא גיבוי</button>
+      <label class="ghost-btn">ייבוא גיבוי<input type="file" id="importData" accept="application/json" hidden></label>
+    </div>
+    <button type="button" class="danger-btn" id="wipeData">מחיקת כל הנתונים</button>
+    <div class="row end"><button class="btn" id="saveSettings" value="save">סגור ושמור</button></div>
+  </form>
+</dialog>
+
+<dialog id="goalDlg">
+  <form method="dialog" class="dlg" id="goalForm">
+    <h2 id="goalDlgTitle">יעד חיסכון</h2>
+    <label class="field"><span>שם היעד</span><input id="gTitle" required maxlength="40" placeholder="קרן חירום, טיול, רכב…"></label>
+    <label class="field"><span>סכום יעד (₪)</span><input id="gTarget" type="number" inputmode="decimal" required></label>
+    <label class="field"><span>נחסך עד עכשיו (₪)</span><input id="gSaved" type="number" inputmode="decimal" value="0"></label>
+    <label class="field"><span>עד תאריך</span><input id="gDate" type="date" required></label>
+    <div class="row end"><button class="ghost-btn" value="cancel" formnovalidate>ביטול</button><button class="btn" value="ok">שמור יעד</button></div>
+  </form>
+</dialog>
+
+<dialog id="askDlg">
+  <form method="dialog" class="dlg">
+    <h2 id="askTitle"></h2>
+    <label class="field"><input id="askInput"></label>
+    <div class="row end"><button class="ghost-btn" value="cancel" formnovalidate>ביטול</button><button class="btn" value="ok">אישור</button></div>
+  </form>
+</dialog>
+
+<div class="install-banner hidden" id="installBanner">
+  <span id="installTxt"></span>
+  <button class="btn sm" id="installBtn" hidden>התקן</button>
+  <button class="icon-btn" id="installClose" aria-label="סגור">×</button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="quotes.js"></script>
+<script src="avatar.js"></script>
+<script src="brain.js"></script>
+<script src="payslip.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
